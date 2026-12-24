@@ -32,11 +32,17 @@ def get_value(
     'Ada'
     """
     # Validate path and separator
+    if not isinstance(separator, str):
+        raise TypeError(f"Expect string separator, but got {separator!r}")
+    if not separator:
+        raise ValueError(f"Expect non-empty separator, but got {separator!r}")
+
     if not isinstance(path, str):
         raise TypeError(f"Expect string path, but got {path!r}")
     if not path:
         raise KeyError(f"Expect non-empty path, but got {path!r}")
 
+    # FIXME: "" is a perfectly fine key, we need to allow it
     parts = [part for part in path.split(separator)]
     if "" in parts:
         raise KeyError(
@@ -44,16 +50,13 @@ def get_value(
             "It should not contain multiple consecutive separators."
         )
 
-    if not isinstance(separator, str):
-        raise TypeError(f"Expect string separator, but got {separator!r}")
-    if not separator:
-        raise ValueError(f"Expect non-empty separator, but got {separator!r}")
-
     # Get the value
     current: Any = json_object
     try:
         for part in parts:
-            if isinstance(current, Sequence) and not isinstance(current, (str, bytes)):
+            if isinstance(current, Sequence) and not isinstance(
+                current, (str, bytes, bytearray, memoryview)
+            ):
                 index = int(part)
                 if index < 0 and not allow_negative_index:
                     return default
