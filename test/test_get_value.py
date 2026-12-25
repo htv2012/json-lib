@@ -33,10 +33,6 @@ def test_happy_path(payload, path, expected):
 @pytest.mark.parametrize(
     ["path", "exception"],
     [
-        pytest.param(".Response", KeyError, id="starts with separator"),
-        pytest.param("Response.", KeyError, id="ends with separator"),
-        pytest.param("Response..Node", KeyError, id="consecutive separators"),
-        pytest.param(".", KeyError, id="only separator"),
         pytest.param("", KeyError, id="empty path"),
         pytest.param(1, TypeError, id="int type"),
         pytest.param(("a", "b"), TypeError, id="tuple type"),

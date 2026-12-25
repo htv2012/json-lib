@@ -42,13 +42,7 @@ def get_value(
     if not path:
         raise KeyError(f"Expect non-empty path, but got {path!r}")
 
-    # FIXME: "" is a perfectly fine key, we need to allow it
     parts = [part for part in path.split(separator)]
-    if "" in parts:
-        raise KeyError(
-            "Path should not start with, or end with a separator. "
-            "It should not contain multiple consecutive separators."
-        )
 
     # Get the value
     current: Any = json_object
