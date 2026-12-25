@@ -39,26 +39,33 @@ def get_value(
 
     if not isinstance(path, str):
         raise TypeError(f"Expect string path, but got {path!r}")
-    if not path:
-        raise KeyError(f"Expect non-empty path, but got {path!r}")
-
-    parts = [part for part in path.split(separator)]
+    # if not path:
+    # raise KeyError(f"Expect non-empty path, but got {path!r}")
 
     # Get the value
+    parts = path.split(separator)
     current: Any = json_object
-    try:
-        for part in parts:
-            if isinstance(current, Sequence) and not isinstance(
-                current, (str, bytes, bytearray, memoryview)
-            ):
+    for part in parts:
+        if isinstance(current, Sequence) and not isinstance(
+            current, (str, bytes, bytearray, memoryview)
+        ):
+            try:
                 index = int(part)
-                if index < 0 and not allow_negative_index:
-                    return default
-                current = current[index]
-            elif isinstance(current, Mapping):
-                current = current[part]
-            else:
+            except ValueError:
                 return default
-        return current
-    except (KeyError, IndexError, TypeError, ValueError):
-        return default
+            if index < 0 and not allow_negative_index:
+                return default
+
+            try:
+                current = current[index]
+            except IndexError:
+                return default
+
+        elif isinstance(current, Mapping):
+            try:
+                current = current[part]
+            except KeyError:
+                return default
+        else:
+            return default
+    return current

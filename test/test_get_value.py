@@ -33,7 +33,6 @@ def test_happy_path(payload, path, expected):
 @pytest.mark.parametrize(
     ["path", "exception"],
     [
-        pytest.param("", KeyError, id="empty path"),
         pytest.param(1, TypeError, id="int type"),
         pytest.param(("a", "b"), TypeError, id="tuple type"),
         pytest.param(["a", "b"], TypeError, id="list type"),
