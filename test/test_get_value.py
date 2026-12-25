@@ -13,7 +13,10 @@ def payload():
                 {"Name": "Albums", "Uri": "/api/v2/node/abc"},
                 {"Name": "Galleries", "Uri": "/api/v2/node/def"},
             ]
-        }
+        },
+        "": {  # empty key
+            "": "nested empty keys",
+        },
     }
 
 
@@ -24,10 +27,18 @@ def payload():
         pytest.param("Response.Node.0.Uri", "/api/v2/node/abc", id="first uri"),
         pytest.param("Response.Node.1.Name", "Galleries", id="second name"),
         pytest.param("Response.Node.1.Uri", "/api/v2/node/def", id="second uri"),
+        pytest.param("Response.Node.+1.Uri", "/api/v2/node/def", id="number with plus"),
+        pytest.param(".", "nested empty keys", id="nested empty keys"),
     ],
 )
 def test_happy_path(payload, path, expected):
     assert get_value(payload, path) == expected
+
+
+@pytest.mark.parametrize("json_object", [None, 1, 1.5, True, "string"])
+def test_json_object_error(json_object):
+    with pytest.raises(TypeError):
+        get_value(json_object, "")
 
 
 @pytest.mark.parametrize(
@@ -36,6 +47,7 @@ def test_happy_path(payload, path, expected):
         pytest.param(1, TypeError, id="int type"),
         pytest.param(("a", "b"), TypeError, id="tuple type"),
         pytest.param(["a", "b"], TypeError, id="list type"),
+        pytest.param("Response.Node. 1", ValueError, id="int with spaces"),
     ],
 )
 def test_path_error(payload, path, exception):
@@ -68,9 +80,7 @@ def test_custom_separator_for_dotted_keys() -> None:
     [
         pytest.param({"a": 1}, "a.b.c", id="KeyError"),
         pytest.param(["a", "b"], "5", id="IndexError"),
-        pytest.param(["a", "b"], "abc", id="TypeError"),
-        pytest.param("not-a-container", "0", id="Not a container: str"),
-        pytest.param(123, "a", id="Not a container: int"),
+        pytest.param(["a", "b"], "++1", id="invalid int for index"),
     ],
 )
 def test_returns_default(data: Any, path: str) -> None:

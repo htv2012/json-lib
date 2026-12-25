@@ -31,24 +31,29 @@ def get_value(
     >>> get_value([{"name": "Ada"}], "0.name")
     'Ada'
     """
-    # Validate path and separator
+    # Validate parameters
+    if json_object is None or isinstance(json_object, (int, float, bool, str)):
+        raise TypeError(
+            f"Expect json_object not None and not an int, but got {json_object!r}"
+        )
     if not isinstance(separator, str):
         raise TypeError(f"Expect string separator, but got {separator!r}")
     if not separator:
         raise ValueError(f"Expect non-empty separator, but got {separator!r}")
-
     if not isinstance(path, str):
         raise TypeError(f"Expect string path, but got {path!r}")
 
     # Get the value
-    parts = path.split(separator)
+    indices = path.split(separator)
     current: Any = json_object
-    for part in parts:
+    for index in indices:
         if isinstance(current, Sequence) and not isinstance(
             current, (str, bytes, bytearray, memoryview)
         ):
+            if " " in index:
+                raise ValueError(f"Expect int without spaces, but got {index!r}")
             try:
-                index = int(part)
+                index = int(index)
             except ValueError:
                 return default
             if index < 0 and not allow_negative_index:
@@ -58,12 +63,12 @@ def get_value(
                 current = current[index]
             except IndexError:
                 return default
-
         elif isinstance(current, Mapping):
             try:
-                current = current[part]
+                current = current[index]
             except KeyError:
                 return default
         else:
             return default
+
     return current
