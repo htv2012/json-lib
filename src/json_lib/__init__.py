@@ -39,8 +39,6 @@ def get_value(
 
     if not isinstance(path, str):
         raise TypeError(f"Expect string path, but got {path!r}")
-    # if not path:
-    # raise KeyError(f"Expect non-empty path, but got {path!r}")
 
     # Get the value
     parts = path.split(separator)
