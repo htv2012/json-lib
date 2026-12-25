@@ -31,37 +31,44 @@ def get_value(
     >>> get_value([{"name": "Ada"}], "0.name")
     'Ada'
     """
-    # Validate path and separator
-    if not isinstance(path, str):
-        raise TypeError(f"Expect string path, but got {path!r}")
-    if not path:
-        raise KeyError(f"Expect non-empty path, but got {path!r}")
-
-    parts = [part for part in path.split(separator)]
-    if "" in parts:
-        raise KeyError(
-            "Path should not start with, or end with a separator. "
-            "It should not contain multiple consecutive separators."
+    # Validate parameters
+    if json_object is None or isinstance(json_object, (int, float, bool, str)):
+        raise TypeError(
+            f"Expect json_object not None and not an int, but got {json_object!r}"
         )
-
     if not isinstance(separator, str):
         raise TypeError(f"Expect string separator, but got {separator!r}")
     if not separator:
         raise ValueError(f"Expect non-empty separator, but got {separator!r}")
+    if not isinstance(path, str):
+        raise TypeError(f"Expect string path, but got {path!r}")
 
     # Get the value
+    indices = path.split(separator)
     current: Any = json_object
-    try:
-        for part in parts:
-            if isinstance(current, Sequence) and not isinstance(current, (str, bytes)):
-                index = int(part)
-                if index < 0 and not allow_negative_index:
-                    return default
-                current = current[index]
-            elif isinstance(current, Mapping):
-                current = current[part]
-            else:
+    for index in indices:
+        if isinstance(current, Sequence) and not isinstance(
+            current, (str, bytes, bytearray, memoryview)
+        ):
+            if " " in index:
+                raise ValueError(f"Expect int without spaces, but got {index!r}")
+            try:
+                index = int(index)
+            except ValueError:
                 return default
-        return current
-    except (KeyError, IndexError, TypeError, ValueError):
-        return default
+            if index < 0 and not allow_negative_index:
+                return default
+
+            try:
+                current = current[index]
+            except IndexError:
+                return default
+        elif isinstance(current, Mapping):
+            try:
+                current = current[index]
+            except KeyError:
+                return default
+        else:
+            return default
+
+    return current
